@@ -64,11 +64,16 @@ def create_server(
     from fastmcp import FastMCP
     from pluckit.pluckins.viewer import AstViewer
 
+    import fledgling
     plucker = Plucker(
         repo=root, profile=profile, modules=modules, init=init,
         plugins=[AstViewer],
     )
-    con = plucker.connection
+    # ai-tools local patch: pluckit ≥ 0.10 returns a raw DuckDB connection
+    # without fledgling's macros loaded. fledgling.attach() runs configure()
+    # to load extensions + the ~101 SQL macros, then returns the Connection
+    # proxy squackit's downstream code expects (con._con, con._tools).
+    con = fledgling.attach(plucker.connection, root=root)
     mcp = FastMCP(name)
 
     # Infer smart defaults, merge with config file overrides

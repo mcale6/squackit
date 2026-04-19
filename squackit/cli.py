@@ -94,11 +94,13 @@ class ToolGroup(click.Group):
 
 def _get_registry():
     """Lazily build the tool registry."""
+    import fledgling
     from pluckit import Plucker
     from pluckit.pluckins.viewer import AstViewer
     from squackit.tools import PLUCKIT_TOOLS, collect_pluckin_tools
     p = Plucker(plugins=[AstViewer])
-    con = p.connection
+    # ai-tools local patch: see server.py comment.
+    con = fledgling.attach(p.connection)
     extra = list(PLUCKIT_TOOLS) + collect_pluckin_tools(p)
     return build_tool_registry(con._tools, extra_tools=extra), con
 
